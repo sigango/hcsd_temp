@@ -8,6 +8,9 @@ Thresholds (prediction is fake when logit > t):
                 so it is the ceiling for any threshold-only correction
   fpr1_real_q   val real images at the same Q only, keeps the val PNG FPR of fpr1;
   youden_real_q   the correction that needs no labeled fakes (alpha(Q) = t_real_q - t)
+  oracle        the evaluated test set itself, maximizes balanced accuracy; it depends only on the
+                ROC curve, so it is the ranking reference for the cross set, whose generator has
+                no val images (never used to report a detector's accuracy)
 """
 
 from pathlib import Path
@@ -100,7 +103,8 @@ def run_metrics(scores: pd.DataFrame, sets: dict) -> pd.DataFrame:
                 continue
             y, s = sub["label"].to_numpy(), sub["logit"].to_numpy()
             common = {**meta, **parts, "eval_set": set_name, **score_stats(y, s)}
-            for name, t in thresholds.items():
+            oracle = {"oracle": youden_threshold(y, s)} if len(np.unique(y)) == 2 else {}
+            for name, t in {**thresholds, **oracle}.items():
                 rows.append({**common, "threshold": name, **rates(y, s, t)})
     return pd.DataFrame(rows)
 

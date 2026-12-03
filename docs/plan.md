@@ -17,6 +17,7 @@ Thresholds (fake when logit > t):
 | `half` | t = 0 | comparison with other groups |
 | `lab_q` | val at the same Q, labeled | ceiling for any threshold-only correction |
 | `*_real_q` | val real images at the same Q only | correction without labeled fakes, keeps the PNG false positive rate |
+| `oracle` | the test set itself, maximizes balanced accuracy | ranking reference for the cross set in the decomposition; not a reported accuracy |
 
 Decomposition of the drop in balanced accuracy (BA) at quality Q, for a model trained without augmentation:
 
@@ -26,9 +27,11 @@ BA_png(t) - BA_q(t) = [BA_png(t) - BA_png(lab)]        operating point (small)
                     + [BA_q(lab) - BA_q(t)]            threshold shift: recoverable by moving t alone
 ```
 
+For the within set, `lab` is `lab_q`. The cross generator has no val images, so a val threshold would mix the transfer error into the ranking loss; for the cross set, `lab` is the `oracle` threshold, and the ranking loss depends only on the ROC curves.
+
 The ranking loss is split further for ResNet-50 with two ceilings: a model trained only at Q (`aug=jpeg_fixed`) gives what survives in the pixels, and a linear probe trained at Q on the frozen features of the clean model gives what survives in its representation. The differences are pixel loss, representation loss, and head misalignment. For the CLIP and DINOv2 probes the backbone is frozen, so pixel and representation loss stay merged.
 
-The headline number is the threshold share, `[BA_q(lab) - BA_q(t)] / [BA_png(t) - BA_q(t)]`, per Q and model, with the share recovered by the real-only correction next to it.
+The headline number is the threshold share, `[BA_q(lab) - BA_q(t)] / [BA_png(t) - BA_q(t)]`, per Q and model, with the share recovered by the real-only correction next to it. The share is computed from the terms averaged over seeds and is left empty when the total drop is under 0.02 BA, where the ratio is unstable.
 
 Readouts that separate the two explanations:
 

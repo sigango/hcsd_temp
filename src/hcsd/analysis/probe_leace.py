@@ -113,7 +113,8 @@ def main():
             y = labels["test"][mask]
             probe_rows.append({"features": name, "variant": v, "q": None if v == "png" else int(v[1:]),
                                "eval_set": set_name, "probe": "trained_at_q", "auc": roc_auc_score(y, s[mask]),
-                               "ba_lab": rates(y, s[mask], t_lab)["ba"]})
+                               "ba_lab": rates(y, s[mask], t_lab)["ba"],
+                               "ba_oracle": rates(y, s[mask], youden_threshold(y, s[mask]))["ba"]})
     out = Path(cfg.paths.results)
     (out / "probes").mkdir(parents=True, exist_ok=True)
     pd.DataFrame(probe_rows).to_parquet(out / "probes" / f"{name}.parquet", index=False)
