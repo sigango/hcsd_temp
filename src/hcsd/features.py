@@ -5,7 +5,7 @@ augmentation quality); val/test features come from the stored variants, so probe
 the fine-tuned models see exactly the same evaluation bytes.
 
   python -m hcsd.features backbone=clip_vitl14
-  python -m hcsd.features backbone=resnet_ckpt run=runs/resnet50/none/seed0
+  python -m hcsd.features backbone=resnet_ckpt run=runs/pilot/resnet50/none/seed0
 """
 
 from pathlib import Path
@@ -64,7 +64,12 @@ def main():
         df = active(manifest, split, include_holdout=(split == "test"))
         d = out / split
         d.mkdir(parents=True, exist_ok=True)
-        np.save(d / "ids.npy", df["id"].to_numpy(dtype=object))
+        ids = df["id"].to_numpy(dtype=object)
+        if (d / "ids.npy").exists() and not np.array_equal(np.load(d / "ids.npy", allow_pickle=True), ids):
+            # the manifest changed since these features were written
+            for f in d.glob("*.npy"):
+                f.unlink()
+        np.save(d / "ids.npy", ids)
         if split == "train":
             jobs = [("png", JpegDataset(df, cfg, None, model.norm))]
             jobs += [(f"q{q}", JpegDataset(df, cfg, q, model.norm)) for q in train_qualities]

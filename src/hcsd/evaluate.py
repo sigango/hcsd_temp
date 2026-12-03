@@ -1,6 +1,6 @@
 """Score every val/test image under every stored variant for one run or all runs.
 
-  python -m hcsd.evaluate run=runs/resnet50/none/seed0
+  python -m hcsd.evaluate run=runs/pilot/resnet50/none/seed0
   python -m hcsd.evaluate                       # every finished run under paths.runs
 
 Writes <run>/scores.parquet with one logit per (image, variant). Thresholds, metrics
@@ -88,13 +88,23 @@ def evaluate_run(run: Path, cfg, manifest, device) -> None:
     print(f"{run}: {len(scores)} scores")
 
 
+def up_to_date(run: Path, manifest_path: Path) -> bool:
+    """Scores exist and are newer than the checkpoint and the manifest."""
+    scores = run / "scores.parquet"
+    ckpts = [run / f for f in ("best.pt", "probe.pt") if (run / f).exists()]
+    if not scores.exists() or not ckpts:
+        return False
+    newest = max([manifest_path.stat().st_mtime] + [c.stat().st_mtime for c in ckpts])
+    return scores.stat().st_mtime > newest
+
+
 def main():
     cfg = load_config()
     manifest = pd.read_parquet(cfg.paths.manifest)
     device = get_device()
     runs = [Path(cfg.run)] if cfg.get("run") else finished_runs(Path(cfg.paths.runs))
     for run in runs:
-        if (run / "scores.parquet").exists() and not cfg.get("overwrite", False):
+        if not cfg.get("overwrite", False) and up_to_date(run, Path(cfg.paths.manifest)):
             continue
         evaluate_run(run, cfg, manifest, device)
 
