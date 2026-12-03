@@ -95,7 +95,7 @@ export RCLONE_CONFIG=<persistent folder>/rclone.conf   # survives container rest
 rclone config
 ```
 
-In `rclone config`, create a new remote named `gdrive` of type `drive`, leave the client id and secret empty, and choose the full `drive` scope; the narrower `drive.file` scope only sees files that rclone created and would not find the existing `project/hcsd` folder. The GPU machine has no browser, so answer `n` to automatic authentication: rclone prints an `rclone authorize "drive" ...` command to run on a laptop with rclone installed, signed in to the Google account that owns `project/hcsd`, and the token it prints goes back into the prompt. `rclone lsd gdrive:project/hcsd` should then list the folder.
+In `rclone config`, create a new remote named `gdrive` of type `drive`, leave the client id and secret empty, and choose the full `drive` scope; the narrower `drive.file` scope only sees files that rclone created and would not find the existing `project/hcsd` folder. The GPU machine has no browser, so answer `n` to automatic authentication: rclone prints an `rclone authorize "drive" ...` command to run on a laptop with rclone installed, signed in to the Google account that owns `project/hcsd`, and the token it prints goes back into the prompt. `rclone lsd gdrive:project` should then list `hcsd`.
 
 ### Team members
 
