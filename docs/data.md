@@ -58,12 +58,12 @@ The seed is part of every fake file name and is copied into the manifest, so eac
 
 ## Runtime (one H100, estimated)
 
-The full-run column counts only the images added to the pilot. The estimates come from model FLOPs and CPU timings; the tqdm rates of the pilot give the real numbers.
+The full-run column counts only the images added to the pilot. The DDPM pilot time was measured on an H100 SXM with StyleGAN2 running next to it; the other numbers are estimates from model FLOPs and CPU timings.
 
 | Step | Pilot | Full run |
 |---|---|---|
 | Download | 10 to 20 min | 10 to 15 min (8 more FFHQ shards), bandwidth bound |
-| DDPM, 100 DDIM steps | about 10 min | 30 to 45 min for 8,000 more |
-| LDM, 200 steps | about 8 min | about 5 min for 1,000 more |
+| DDPM, 100 DDIM steps | 14 min (0.4 s per image) | 45 to 55 min for 8,000 more |
+| LDM, 200 steps | about 10 min | about 5 min for 1,000 more |
 | StyleGAN2, 4 processes in the background | about 10 min with the environment setup | about 15 min for 8,000 more |
-| `make generate` in total | about 20 min | 40 to 55 min |
+| `make generate` in total | about 25 min | 50 to 60 min |
