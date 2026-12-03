@@ -68,7 +68,7 @@ On Colab:
 
 1. Open the notebook from the Drive folder `project/hcsd`, or with File > Open notebook > GitHub.
 2. Set `STAGE` in the first code cell. For a private repository, add a GitHub token with read access as a Colab secret named `GITHUB_TOKEN`.
-3. Run all cells. The notebook mounts Drive, clones the repository into `WORK_DIR` (by default `MyDrive/project/hcsd/hcsd_temp`) or pulls it on later runs, restores the export with `python -m hcsd.export restore=true`, and reruns `hcsd.metrics`, `hcsd.stats`, `hcsd.plots`, `hcsd.analysis.grid`, and `hcsd.analysis.decomposition`. Its last section reads the feature caches from `SHARED_DIR/data/<stage>/features/` when they are there.
+3. Run all cells. The notebook mounts Drive, clones the repository into `WORK_DIR` (by default `MyDrive/project/hcsd/hcsd_temp`) or pulls it on later runs, restores the export with `python -m hcsd.export restore=true`, and reruns `hcsd.metrics`, `hcsd.stats`, `hcsd.plots`, `hcsd.analysis.grid`, and `hcsd.analysis.decomposition`. Its last section reads the feature caches from `SHARED_DIR/data/<stage>/features/` when they are there, and first unpacks `SHARED_DIR/features_<stage>.tar` into that folder when only the tar was uploaded.
 
 Outputs are written to `results/<stage>/` in the clone in `WORK_DIR`. `RECOMPUTE = False` only reads the exported tables, and `N_BOOT = 2000` gives a quicker pass through the paired tests, which take most of the runtime (estimated 10 to 20 minutes for the pilot and up to an hour for the full run on a standard Colab CPU).
 
@@ -96,6 +96,14 @@ rclone config
 ```
 
 In `rclone config`, create a new remote named `gdrive` of type `drive`, leave the client id and secret empty, and choose the full `drive` scope; the narrower `drive.file` scope only sees files that rclone created and would not find the existing `project/hcsd` folder. The GPU machine has no browser, so answer `n` to automatic authentication: rclone prints an `rclone authorize "drive" ...` command to run on a laptop with rclone installed, signed in to the Google account that owns `project/hcsd`, and the token it prints goes back into the prompt. `rclone lsd gdrive:project` should then list `hcsd`.
+
+Without rclone, the caches can be uploaded by hand as one uncompressed tar file (fp16 features compress poorly):
+
+```bash
+tar -cf features_pilot.tar data/pilot/features && sha256sum features_pilot.tar
+```
+
+Download the tar, upload it under the same name to `project/hcsd` in Drive, and run the notebook once as the owner of the folder. Section 13 copies the tar to the local disk of the runtime, prints its SHA-256 for comparison with the output above, unpacks it into `project/hcsd/data/<stage>/features/`, and checks the size of every file against the tar. Drive uploads the unpacked files in the background; once the folder shows the expected size, the tar can be moved to the trash.
 
 ### Team members
 
