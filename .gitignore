@@ -12,3 +12,4 @@ outputs/
 multirun/
 *.pt
 *.ckpt
+logs/

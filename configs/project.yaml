@@ -1,11 +1,18 @@
+# The pilot and the full run keep separate outputs, so no pilot feature, score or
+# result can be read by the full run. Raw images are shared: the full run only adds.
+stage: pilot                # pilot or full
+stages:
+  pilot: {n_per_source: 2000}
+  full: {n_per_source: 10000}
+
 paths:
   raw: data/raw
-  clean: data/clean
-  compressed: data/compressed
-  manifest: data/manifest.parquet
-  features: data/features
-  runs: runs
-  results: results
+  clean: data/${stage}/clean
+  compressed: data/${stage}/compressed
+  manifest: data/${stage}/manifest.parquet
+  features: data/${stage}/features
+  runs: runs/${stage}
+  results: results/${stage}
 
 # label 0 = real, 1 = fake. Domains pair each real source with the fakes
 # generated from the same training distribution.
@@ -16,7 +23,7 @@ sources:
   ddpm: {label: 1, family: diffusion, domain: celebahq}
   ldm: {label: 1, family: diffusion, domain: celebahq}
 
-n_per_source: 2000          # pilot; use 10000 for the full run
+n_per_source: ${stages.${stage}.n_per_source}
 holdout_sources: [ldm]      # never used for training or threshold selection
 seed: 0
 

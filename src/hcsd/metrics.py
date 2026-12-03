@@ -1,4 +1,4 @@
-"""Thresholds and per-variant metrics for every scored run; writes results/metrics.parquet.
+"""Thresholds and per-variant metrics for every scored run; writes results/<stage>/metrics.parquet.
 
 Thresholds (prediction is fake when logit > t):
   fpr1          val PNG, 1% of real images above t; fixed for every Q (main result)

@@ -9,21 +9,22 @@ Turns the raw sources into one processed dataset in which real and fake images w
 ## Commands
 
 ```bash
-make data N=2000 ARGS="workers=32"
+make data ARGS="workers=32"               # pilot
+make data STAGE=full ARGS="workers=32"    # full run
 ```
 
-which runs, in order:
+which runs, in order (shown for the pilot; add `stage=full` for the full run):
 
 ```bash
-python -m hcsd.audit                         # format and JPEG history per source
-python -m hcsd.preprocess n_per_source=2000  # 256 px RGB PNG in data/clean/
-python -m hcsd.manifest                      # identities, dedupe, splits -> data/manifest.parquet
-python -m hcsd.compress                      # val/test variants -> data/compressed/
+python -m hcsd.audit          # format and JPEG history per source
+python -m hcsd.preprocess     # 256 px RGB PNG in data/<stage>/clean/ (2,000 or 10,000 per source)
+python -m hcsd.manifest       # identities, dedupe, splits -> data/<stage>/manifest.parquet
+python -m hcsd.compress       # val/test variants -> data/<stage>/compressed/
 ```
 
 ## What each step does
 
-**Audit.** For 200 files per source: format, size, estimated JPEG quality (read from the quantization tables with the IJG formula), chroma subsampling, whether WebP is lossless, EXIF and ICC presence. Read `results/audit/summary.csv` before training: CelebA-HQ carries a JPEG history and the other sources do not, which is why every image later receives the same pre-compression in the double-JPEG test.
+**Audit.** For 200 files per source: format, size, estimated JPEG quality (read from the quantization tables with the IJG formula), chroma subsampling, whether WebP is lossless, EXIF and ICC presence. Read `results/<stage>/audit/summary.csv` before training: CelebA-HQ carries a JPEG history and the other sources do not, which is why every image later receives the same pre-compression in the double-JPEG test.
 
 **Clean images.** Every image becomes a 256 px RGB PNG with one rule per native size: 1024 px sources are reduced by exact 4x4 box averaging (`Image.reduce`), and 256 px sources are not resampled. The model input is the 224 px crop at offset 16, so no resize ever happens after JPEG and the 8x8 grid of a compressed image is aligned with the crop.
 
@@ -47,12 +48,12 @@ Training images are never stored compressed; augmentation compresses them on the
 
 | Path | Content |
 |---|---|
-| `results/audit/formats.csv`, `summary.csv` | per-file and per-source audit |
-| `data/clean/<source>/<id>.png`, `data/clean/index.parquet` | clean images with original format, estimated Q, resampling rule, seed, SHA-256 |
-| `data/manifest.parquet` | one row per image: label, source, family, domain, identity, group, split, dropped reason, pHash, SHA-256 |
-| `results/data/split_summary.csv`, `dropped.csv`, `eval_sets.json` | counts per split and source, dropped images per reason, size of the within- and cross-generator test sets |
-| `data/compressed/<variant>/<id>.jpg`, `hashes.parquet` | fixed evaluation variants and their hashes |
+| `results/<stage>/audit/formats.csv`, `summary.csv` | per-file and per-source audit |
+| `data/<stage>/clean/<source>/<id>.png`, `data/<stage>/clean/index.parquet` | clean images with original format, estimated Q, resampling rule, seed, SHA-256 |
+| `data/<stage>/manifest.parquet` | one row per image: label, source, family, domain, identity, group, split, dropped reason, pHash, SHA-256 |
+| `results/<stage>/data/split_summary.csv`, `dropped.csv`, `eval_sets.json` | counts per split and source, dropped images per reason, size of the within- and cross-generator test sets |
+| `data/<stage>/compressed/<variant>/<id>.jpg`, `hashes.parquet` | fixed evaluation variants and their hashes |
 
 ## Runtime (32 cores)
 
-Pilot about 5 minutes; full run 15 to 25 minutes, most of it in `compress` (35 variants per test image).
+Pilot about 5 minutes; full run 10 to 20 minutes, most of it writing files in `compress` (35 variants per test image, about 400k files, slower on a network file system).

@@ -1,4 +1,4 @@
-"""Convert raw images of every source to 256x256 RGB PNG in data/clean and index them."""
+"""Convert raw images of every source to 256x256 RGB PNG in data/<stage>/clean and index them."""
 
 import re
 from functools import partial

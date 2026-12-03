@@ -4,6 +4,27 @@ JPEG compression lowers the accuracy of deepfake detectors, but a lower accuracy
 
 Real faces come from CelebA-HQ and FFHQ; fake faces are generated with StyleGAN2-ADA (FFHQ), DDPM, and LDM (CelebA-HQ). Real and fake images follow the same processing and the same JPEG function, splits are identity-disjoint, and LDM is held out for cross-generator testing. Every image is scored at every quality level once, and thresholds, metrics, statistics, and figures are recomputed from the stored scores.
 
+## Two steps
+
+The pipeline runs twice. Step 1 is a pilot with 2,000 images per source, which runs every step on real data: generation, processing, the sanity gate, all training settings, scores, statistics, and analysis. Step 2 repeats it with 10,000 images per source (3,000 LDM). Run both on the GPU machine:
+
+```bash
+uv sync && source .venv/bin/activate
+make pilot ARGS="workers=32"    # step 1: about 2 to 2.5 hours on one H100
+make full ARGS="workers=32"     # step 2: about 5 hours on one H100
+```
+
+The pilot writes `data/pilot/`, `runs/pilot/`, and `results/pilot/`, the full run the same folders under `full`, and both read the shared `data/raw/`, so the full run only generates the missing images and never reads a pilot feature, score, or result. The pilot numbers are not used in the report: its validation set has about 600 real images, too few for a threshold at 1% FPR.
+
+To run a step piece by piece, every make target takes `STAGE=pilot` (the default) or `STAGE=full`:
+
+```bash
+make download generate STAGE=full
+make data sanity-baseline sanity STAGE=full ARGS="workers=32"    # stops if a gate fails
+make features train-all train-probes STAGE=full
+make evaluate metrics stats figures analysis STAGE=full ARGS="workers=32"
+```
+
 ## Repository layout
 
 ```

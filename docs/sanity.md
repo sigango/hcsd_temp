@@ -9,12 +9,12 @@ Processing finished ([processing](processing.md)). One GPU for the short baselin
 ## Commands
 
 ```bash
-make sanity-baseline   # ResNet-50, 3 epochs, scored at PNG/90/70/50/30 (runs/_sanity/, ignored by later steps)
+make sanity-baseline   # ResNet-50, 3 epochs, scored at PNG/90/70/50/30 (runs/<stage>/_sanity/, ignored by later steps)
 make sanity            # all checks; exit code 1 if a gate fails
 python -m hcsd.sanity.run "only=[split_leakage,jpeg_determinism]"   # a subset
 ```
 
-Run the gate on the pilot, and rerun `split_leakage`, `metadata_identity`, and `shuffled_labels` after scaling to the full data.
+The gate runs in both steps (`STAGE=full`, or `stage=full` for the direct command), and `make pilot` and `make full` stop at a failed gate before any training run.
 
 ## Checks
 
@@ -34,8 +34,8 @@ If a gate fails, fix the data or the code and rerun processing; do not start tra
 
 ## Outputs
 
-`results/sanity/<check>.json` for every check, and a PASS/FAIL/info line per check on stdout.
+`results/<stage>/sanity/<check>.json` for every check, and a PASS/FAIL/info line per check on stdout.
 
 ## Runtime
 
-`make sanity-baseline` about 10 minutes on an H100 for the pilot; `make sanity` 3 to 5 minutes on CPU.
+`make sanity-baseline` about 5 minutes on an H100 for the pilot and 10 for the full run; `make sanity` 3 to 5 minutes on CPU.

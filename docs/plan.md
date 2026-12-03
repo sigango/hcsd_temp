@@ -58,15 +58,15 @@ Known limitations to report: LDM and DDPM generate at 256 px, while real images 
 
 | Stage | Machine | Command | Guide |
 |---|---|---|---|
-| Download real images and identities | DGX | `make download N=10000` | [data](data.md) |
-| Generate StyleGAN2, DDPM, LDM fakes | DGX/H100 | `make generate-stylegan2 generate-ddpm generate-ldm N=10000` | [data](data.md) |
-| Audit, clean PNG, manifest, eval variants | DGX CPU | `make data N=10000` | [processing](processing.md) |
+| Download real images and identities | DGX | `make download` | [data](data.md) |
+| Generate StyleGAN2, DDPM, LDM fakes | DGX/H100 | `make generate` | [data](data.md) |
+| Audit, clean PNG, manifest, eval variants | DGX CPU | `make data` | [processing](processing.md) |
 | Sanity gate | DGX | `make sanity-baseline sanity` | [sanity](sanity.md) |
 | Feature cache, training | DGX/H100 | `make features train-all train-probes` | [training](training.md) |
 | Scores, metrics, statistics, figures | DGX, or Colab from scores | `make evaluate metrics stats figures` | [evaluation](evaluation.md) |
 | Decomposition, grid, probes, LEACE | Colab (CPU is enough) | `make analysis` | [analysis](analysis.md) |
 
-Run the whole pipeline once on the pilot (`N=2000`) before the full run.
+The pipeline runs twice, as two steps. Step 1 is a pilot with 2,000 images per source (`make pilot`, about 2 to 2.5 hours on one H100), which runs every row of the table on real data. Step 2 is the full run with 10,000 images per source and 3,000 LDM images (`make full`, about 5 hours on one H100). Each command above takes `STAGE=full` for step 2. The two steps keep separate outputs, and only the full-run numbers go into the report.
 
 ## Timeline
 
@@ -76,7 +76,7 @@ Run the whole pipeline once on the pilot (`N=2000`) before the full run.
 | 2 | sanity gate on the pilot, baseline runs, first quality grid from the baseline scores |
 | 3 | full data, feature cache, all training runs, evaluation and statistics |
 | 4 | decomposition, grid, probes and LEACE, real-only correction |
-| 5 | report, dataset card, model card, clean-machine rerun of `make all` |
+| 5 | report, dataset card, model card, clean-machine rerun of `make full` |
 
 ## References
 

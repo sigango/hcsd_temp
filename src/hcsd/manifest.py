@@ -1,4 +1,4 @@
-"""Build data/manifest.parquet: identities, near-duplicate removal, identity-disjoint balanced splits."""
+"""Build data/<stage>/manifest.parquet: identities, near-duplicate removal, identity-disjoint balanced splits."""
 
 import json
 from multiprocessing import Pool

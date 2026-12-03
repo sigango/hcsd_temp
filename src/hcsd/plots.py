@@ -1,4 +1,4 @@
-"""Evaluation figures from results/metrics.parquet and the runs' scores.parquet."""
+"""Evaluation figures from results/<stage>/metrics.parquet and the runs' scores.parquet."""
 
 from pathlib import Path
 

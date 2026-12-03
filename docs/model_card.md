@@ -1,6 +1,6 @@
 # Model card
 
-One card for the trained detectors; fill in from `results/metrics_summary.csv` and the runs' `run_info.json`.
+One card for the trained detectors; fill in from `results/full/metrics_summary.csv` and the runs' `run_info.json`.
 
 ## Models
 
@@ -12,7 +12,7 @@ One card for the trained detectors; fill in from `results/metrics_summary.csv` a
 
 ## Training
 
-Data: see the dataset card. Augmentation settings `none`, `jpeg_random`, `jpeg_noq40`, `jpeg_fixed` (Q70, Q30), seeds 0, 1, 2. Optimizer AdamW with cosine schedule (ResNet-50: lr 1e-4, 10 epochs, batch 64, bf16; probes: lr 1e-3, batch 1024), early stopping on validation AUC. Exact settings: `runs/<model>/<aug>/seed<k>/config.yaml`.
+Data: see the dataset card. Augmentation settings `none`, `jpeg_random`, `jpeg_noq40`, `jpeg_fixed` (Q70, Q30), seeds 0, 1, 2. Optimizer AdamW with cosine schedule (ResNet-50: lr 1e-4, 10 epochs, batch 64, bf16; probes: lr 1e-3, batch 1024), early stopping on validation AUC. Exact settings: `runs/full/<model>/<aug>/seed<k>/config.yaml`.
 
 ## Intended use and thresholds
 
@@ -29,4 +29,4 @@ Faces only, aligned and cropped like CelebA-HQ and FFHQ; three generators; Pillo
 
 ## Reproduction
 
-`make all` from a clean clone, with the pinned environment in `pyproject.toml`.
+`make pilot` and `make full` from a clean clone, with the pinned environment in `pyproject.toml`.

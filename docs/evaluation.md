@@ -4,22 +4,24 @@ Scores every val and test image under every stored variant for each finished run
 
 ## Requirements
 
-Finished runs ([training](training.md)) and the evaluation variants in `data/compressed/`. Scoring needs a GPU for ResNet-50; probes, metrics, statistics, and figures run on CPU.
+Finished runs ([training](training.md)) and the evaluation variants in `data/<stage>/compressed/`. Scoring needs a GPU for ResNet-50; probes, metrics, statistics, and figures run on CPU.
 
 ## Commands
 
 ```bash
-make evaluate        # runs/*/scores.parquet for every run with a DONE marker (existing files are kept)
-make metrics         # results/metrics.parquet and metrics_summary.csv
-make stats           # results/stats.parquet
-make figures         # results/figures/
+make evaluate        # runs/<stage>/*/scores.parquet for every run with a DONE marker; a run is rescored when its checkpoint or the manifest is newer than its scores
+make metrics         # results/<stage>/metrics.parquet and metrics_summary.csv
+make stats           # results/<stage>/stats.parquet
+make figures         # results/<stage>/figures/
 ```
+
+Add `STAGE=full` for step 2, and `ARGS="workers=32"` to `make evaluate`, whose speed is set by image loading.
 
 One run, or a subset of variants:
 
 ```bash
-python -m hcsd.evaluate run=runs/resnet50/none/seed0 overwrite=true
-python -m hcsd.evaluate run=runs/resnet50/none/seed0 "variants=[png,q90,q50,q30]"
+python -m hcsd.evaluate run=runs/pilot/resnet50/none/seed0 overwrite=true
+python -m hcsd.evaluate run=runs/pilot/resnet50/none/seed0 "variants=[png,q90,q50,q30]"
 ```
 
 ## Rules
@@ -38,26 +40,26 @@ Paired statistics (`stats.parquet`): each quality against PNG within a run, each
 
 | Path | Content |
 |---|---|
-| `runs/<model>/<aug>/seed<k>/scores.parquet` | one logit per image and variant, with label, source, domain, and split |
-| `results/metrics.parquet`, `metrics_summary.csv` | all metrics; mean and standard deviation over seeds |
-| `results/stats.parquet` | paired tests with confidence intervals and Holm-corrected p-values |
-| `results/figures/auc_ba_vs_q_<model>.png` | AUC and balanced accuracy against quality, within (solid) and cross (dashed) |
-| `results/figures/train_test_heatmap_resnet50.png` | training augmentation against test quality (AUC) |
-| `results/figures/logit_hist_<model>.png` | logit histograms per class at PNG, Q70, and Q30 with the fixed threshold |
+| `runs/<stage>/<model>/<aug>/seed<k>/scores.parquet` | one logit per image and variant, with label, source, domain, and split |
+| `results/<stage>/metrics.parquet`, `metrics_summary.csv` | all metrics; mean and standard deviation over seeds |
+| `results/<stage>/stats.parquet` | paired tests with confidence intervals and Holm-corrected p-values |
+| `results/<stage>/figures/auc_ba_vs_q_<model>.png` | AUC and balanced accuracy against quality, within (solid) and cross (dashed) |
+| `results/<stage>/figures/train_test_heatmap_resnet50.png` | training augmentation against test quality (AUC) |
+| `results/<stage>/figures/logit_hist_<model>.png` | logit histograms per class at PNG, Q70, and Q30 with the fixed threshold |
 
 ## Runtime
 
-ResNet-50 scoring takes about 5 minutes per run on an H100 (13k images x 35 variants); probe scoring takes seconds. Metrics, statistics, and figures take a few minutes on CPU.
+ResNet-50 scoring takes 1.5 to 2 minutes per run for the pilot and 3 to 5 minutes for the full run on an H100 (about 414k image-variant pairs), so 11 runs take 20 to 50 minutes; probe scoring takes seconds. Metrics, statistics (about 1,300 bootstrap tests of 10,000 resamples), and figures take 5 to 15 minutes on CPU.
 
 ## Moving to Colab
 
 Everything after scoring needs only these files, about 6 GB with features:
 
 ```
-data/manifest.parquet
-runs/**/scores.parquet, runs/**/config.yaml
-data/features/                     # for hcsd.analysis.probe_leace
+data/<stage>/manifest.parquet
+runs/<stage>/**/scores.parquet, runs/<stage>/**/config.yaml
+data/<stage>/features/                     # for hcsd.analysis.probe_leace
 configs/
 ```
 
-Copy them into a clone of the repository on Colab, install with `pip install -e .`, and run the remaining make targets with the same commands.
+Copy them into a clone of the repository on Colab, install with `pip install -e .`, and run the remaining make targets with the same commands and `STAGE=`.

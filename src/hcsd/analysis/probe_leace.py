@@ -3,9 +3,9 @@
   python -m hcsd.analysis.probe_leace features=clip_vitl14
   python -m hcsd.analysis.probe_leace features=resnet_resnet50_none_seed0
 
-Writes results/probes/<features>.parquet   per-Q probes (trained at Q) and the PNG probe tested at Q
-       results/mechanism/<features>.json   compression direction vs decision direction
-       results/leace/<features>.parquet    PNG probe after erasing the compression concept, with a random control
+Writes results/<stage>/probes/<features>.parquet   per-Q probes (trained at Q) and the PNG probe tested at Q
+       results/<stage>/mechanism/<features>.json   compression direction vs decision direction
+       results/<stage>/leace/<features>.parquet    PNG probe after erasing the compression concept, with a random control
 """
 
 from pathlib import Path

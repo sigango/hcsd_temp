@@ -6,7 +6,8 @@ Creates the Python environment so that every machine produces the same JPEG byte
 
 - Linux with an NVIDIA GPU for generation, training, and feature extraction (DGX/H100). Analysis also runs on Colab or a laptop CPU.
 - Python 3.11 and [uv](https://docs.astral.sh/uv/) (`pip install uv` works as well).
-- About 60 GB of disk for the full run: 13 GB of downloads, 10 GB of raw fakes, 2 GB of clean PNGs, 8 GB of evaluation variants, 5 GB of features, and checkpoints.
+- About 60 GB of disk for the full run (13 GB of downloads, 10 GB of raw fakes, 2 GB of clean PNGs, 8 GB of evaluation variants, 5 GB of features, and checkpoints), plus about 10 GB for the pilot outputs.
+- A local disk for `data/`, such as `/raid` on a DGX. The evaluation variants are about 400k small files, which is slow on a network home directory.
 
 ## Commands
 
@@ -31,10 +32,11 @@ StyleGAN2-ADA runs in its own environment, created automatically by `scripts/gen
 
 ## Conventions
 
-- All settings live in `configs/project.yaml`; any command accepts overrides such as `n_per_source=10000` or `workers=32`.
+- All settings live in `configs/project.yaml`; any command accepts overrides such as `stage=full` or `workers=32`.
 - Every training run writes `config.yaml` and `run_info.json` (git commit, seed, torch, Pillow, and CUDA versions, GPU name) next to its checkpoint.
 - `data/raw/` is never edited by hand. Everything downstream is regenerated from it.
-- Make targets take `PY=` (default `python`), `N=` (images per source), and `ARGS=` for extra overrides, for example `make data N=10000 ARGS="workers=32"`.
+- `stage` selects the output folders: `pilot` (the default, 2,000 images per source) writes `data/pilot/`, `runs/pilot/`, and `results/pilot/`; `full` (10,000 per source) writes the same folders under `full`. `data/raw/` is shared. A direct `python -m hcsd.<step>` command without `stage=full` reads and writes the pilot folders.
+- Make targets take `STAGE=` (`pilot` or `full`), `PY=` (default `python`), `ARGS=` for extra overrides, `TRAIN_ARGS=` for ResNet-50 training overrides such as `model.loader_workers=16`, and `N=` to change the number of images per source of the stage, for example `make data STAGE=full ARGS="workers=32"`.
 
 ## Runtime
 

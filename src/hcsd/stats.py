@@ -1,6 +1,6 @@
 """Paired tests on the same test images: DeLong for AUC, paired bootstrap for balanced accuracy, Holm correction.
 
-Families written to results/stats.parquet:
+Families written to results/<stage>/stats.parquet:
   aug_vs_none    each augmentation against aug=none, same model, seed and variant
   q_vs_png       each quality against PNG, same run
   real_q_vs_fixed  the real-only threshold correction against the fixed fpr1 threshold

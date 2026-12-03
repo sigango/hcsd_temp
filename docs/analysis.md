@@ -4,23 +4,24 @@ Answers the project question from the stored scores and features: how much of th
 
 ## Requirements
 
-`results/metrics.parquet` ([evaluation](evaluation.md)) and the feature caches in `data/features/`. CPU is enough; the ResNet-50 feature extraction in the first command needs a GPU.
+`results/<stage>/metrics.parquet` ([evaluation](evaluation.md)) and the feature caches in `data/<stage>/features/`. CPU is enough; the ResNet-50 feature extraction in the first command needs a GPU.
 
 ## Commands
 
 ```bash
-make analysis
+make analysis                 # pilot
+make analysis STAGE=full      # full run
 ```
 
-which runs:
+which runs (shown for the pilot; add `stage=full` and use `runs/full/` for the full run):
 
 ```bash
-python -m hcsd.features backbone=resnet_ckpt run=runs/resnet50/none/seed0      # features of the clean ResNet-50
+python -m hcsd.features backbone=resnet_ckpt run=runs/pilot/resnet50/none/seed0      # features of the clean ResNet-50
 python -m hcsd.analysis.probe_leace features=resnet_resnet50_none_seed0
 python -m hcsd.analysis.probe_leace features=clip_vitl14
 python -m hcsd.analysis.probe_leace features=dinov2_vitl14
-python -m hcsd.analysis.grid run=runs/resnet50/none/seed0
-python -m hcsd.analysis.grid run=runs/clip_probe/none/seed0
+python -m hcsd.analysis.grid run=runs/pilot/resnet50/none/seed0
+python -m hcsd.analysis.grid run=runs/pilot/clip_probe/none/seed0
 python -m hcsd.analysis.decomposition
 ```
 
@@ -45,17 +46,17 @@ python -m hcsd.analysis.decomposition
 
 ## Main options
 
-`probe_leace`: `features=<name under data/features>`, `random_controls=3`, `leace_max_rows=60000`. `grid`: `run=<run dir>`, `threshold=fpr1|youden`. `decomposition` uses every `aug=none` run in `metrics.parquet`.
+`probe_leace`: `features=<name under data/<stage>/features>`, `random_controls=3`, `leace_max_rows=60000`. `grid`: `run=<run dir>`, `threshold=fpr1|youden`. `decomposition` uses every `aug=none` run in `metrics.parquet`.
 
 ## Outputs
 
 | Path | Content |
 |---|---|
-| `results/probes/<features>.parquet` | per-Q probe AUC and balanced accuracy, within and cross |
-| `results/mechanism/<features>.json` | compression direction against decision direction per Q |
-| `results/leace/<features>.parquet` | PNG probe after LEACE, random, or no erasure, per Q and threshold |
-| `results/grid/<model>_<aug>_<seed>/` | `grid_ba.csv`, `grid_auc.csv`, heatmaps, `cells.csv` (history and shift rows), `anova.csv` |
-| `results/decomposition/decomposition.parquet`, `summary.csv`, `decomposition_<model>.png` | all terms per run, set, base threshold, and Q; stacked-bar figure |
+| `results/<stage>/probes/<features>.parquet` | per-Q probe AUC and balanced accuracy, within and cross |
+| `results/<stage>/mechanism/<features>.json` | compression direction against decision direction per Q |
+| `results/<stage>/leace/<features>.parquet` | PNG probe after LEACE, random, or no erasure, per Q and threshold |
+| `results/<stage>/grid/<model>_<aug>_<seed>/` | `grid_ba.csv`, `grid_auc.csv`, heatmaps, `cells.csv` (history and shift rows), `anova.csv` |
+| `results/<stage>/decomposition/decomposition.parquet`, `summary.csv`, `decomposition_<model>.png` | all terms per run, set, base threshold, and Q; stacked-bar figure |
 
 ## Runtime
 

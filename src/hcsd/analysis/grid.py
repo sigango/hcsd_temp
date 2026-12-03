@@ -3,7 +3,7 @@
 Each image's logit depends only on its own variant, so every grid cell is assembled from
 scores.parquet without running the model again.
 
-  python -m hcsd.analysis.grid run=runs/resnet50/none/seed0
+  python -m hcsd.analysis.grid run=runs/pilot/resnet50/none/seed0
 """
 
 from pathlib import Path

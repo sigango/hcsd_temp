@@ -3,7 +3,7 @@
   python -m hcsd.sanity.run                       # all checks
   python -m hcsd.sanity.run only=[split_leakage,jpeg_determinism]
 
-Each check writes results/sanity/<name>.json. Exit code 1 if any gate fails.
+Each check writes results/<stage>/sanity/<name>.json. Exit code 1 if any gate fails.
 """
 
 import sys
