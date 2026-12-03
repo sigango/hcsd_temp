@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import shutil
+import sys
 import tarfile
 import zipfile
 from pathlib import Path
@@ -45,20 +46,23 @@ def download_celebahq(raw: Path, cache: Path) -> None:
     print(f"celebahq: {len(list(out.glob('*.jpg')))} images")
 
 
-def download_identity(raw: Path) -> None:
+def download_identity(raw: Path) -> bool:
+    """Fetch identity_CelebA.txt from Google Drive; False if it is refused or corrupt."""
     target = raw / "meta" / "identity_CelebA.txt"
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists() and md5(target) == IDENTITY_MD5:
         print("identity: already present")
-        return
+        return True
     import gdown
 
-    gdown.download(id=IDENTITY_GDRIVE_ID, output=str(target), quiet=False)
-    if md5(target) != IDENTITY_MD5:
-        raise RuntimeError(
-            "identity_CelebA.txt checksum mismatch. Google Drive may have hit its quota; "
-            "download it manually from the CelebA page (Anno/identity_CelebA.txt) into data/raw/meta/."
-        )
+    try:
+        gdown.download(id=IDENTITY_GDRIVE_ID, output=str(target), quiet=False)
+    except Exception as e:  # Google Drive refuses popular files for up to 24 h
+        print(f"identity: Google Drive refused the download ({type(e).__name__})")
+    if target.exists() and md5(target) == IDENTITY_MD5:
+        return True
+    target.unlink(missing_ok=True)
+    return False
 
 
 def download_ffhq(raw: Path, cache: Path, shards: int) -> None:
@@ -87,10 +91,16 @@ def main():
     raw, cache = Path(args.raw), Path(args.cache)
     if "celebahq" in args.only:
         download_celebahq(raw, cache)
-    if "identity" in args.only:
-        download_identity(raw)
     if "ffhq" in args.only:
         download_ffhq(raw, cache, args.ffhq_shards)
+    # last, so a Drive refusal does not block the other sources
+    if "identity" in args.only and not download_identity(raw):
+        sys.exit(
+            f"identity_CelebA.txt is missing. Copy it into {raw / 'meta'}/ (MD5 {IDENTITY_MD5}), "
+            "taken from the CelebA page (Anno/identity_CelebA.txt) or from "
+            f"https://drive.google.com/uc?id={IDENTITY_GDRIVE_ID} in a browser, or retry later; "
+            "then rerun the command."
+        )
 
 
 if __name__ == "__main__":

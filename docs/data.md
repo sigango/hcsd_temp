@@ -41,7 +41,7 @@ wait
 - `hcsd.generate --sampler ddpm`: 1000-step ancestral sampling for DDPM instead of the default 100 DDIM steps (about 10x slower, same network). `--steps` overrides the step count (LDM default 200, as on its model card). `--batch` sets the batch size (64 fits easily on an H100 in fp16).
 - LDM is test-only, and the cross-generator test pairs it with the CelebA-HQ real test images (about 1,500 in the full run), so the full run generates 3,000 LDM images (`N_LDM=3000`) and the pilot 2,000.
 - `scripts/generate_stylegan2.sh N PROCS` generates the missing seeds among 0 to N-1 with PROCS processes.
-- If Google Drive refuses `identity_CelebA.txt` (quota), download `Anno/identity_CelebA.txt` from the CelebA page by hand into `data/raw/meta/`. Without it the split falls back to one group per image and the sanity report shows `identity_source: none`.
+- Google Drive often refuses `identity_CelebA.txt` for up to a day (quota). `make download` then finishes the other sources and stops with an error. Copy the file into `data/raw/meta/` (from the CelebA page, `Anno/identity_CelebA.txt`, or from the Drive link in a browser), check that `md5sum data/raw/meta/identity_CelebA.txt` prints `32bd1bd63d3c78cd57e08160ec5ed1e2`, and rerun the command; finished downloads are skipped. Without the file the split falls back to one group per image and the sanity report shows `identity_source: none`.
 
 ## Outputs
 
