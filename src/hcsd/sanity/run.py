@@ -165,9 +165,8 @@ def shuffled_labels(cfg, m) -> dict:
 def overfit_small(cfg, m) -> dict:
     """64 fixed training images without augmentation: the training loop must reach 100% train accuracy."""
     import torch
-    from torch.utils.data import DataLoader
 
-    from hcsd.data import EvalDataset
+    from hcsd.data import EvalDataset, make_loader, to_device
     from hcsd.models import build_classifier
     from hcsd.utils import get_device, set_seed
 
@@ -181,8 +180,8 @@ def overfit_small(cfg, m) -> dict:
     loss_fn = torch.nn.BCEWithLogitsLoss()
     steps, step = int(s.get("overfit_steps", 200)), 0
     while step < steps:
-        for x, y, _ in DataLoader(ds, batch_size=16, shuffle=True):
-            loss = loss_fn(model(x.to(device)).squeeze(1), y.float().to(device))
+        for x, y, _ in make_loader(ds, 16, 0, shuffle=True):
+            loss = loss_fn(model(to_device(x, "imagenet", device)).squeeze(1), torch.from_numpy(y).float().to(device))
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -190,8 +189,8 @@ def overfit_small(cfg, m) -> dict:
     model.eval()
     correct = 0
     with torch.no_grad():
-        for x, y, _ in DataLoader(ds, batch_size=64):
-            correct += ((model(x.to(device)).squeeze(1) > 0).cpu().long() == y).sum().item()
+        for x, y, _ in make_loader(ds, 64, 0):
+            correct += ((model(to_device(x, "imagenet", device)).squeeze(1) > 0).cpu().numpy() == y).sum().item()
     acc = correct / len(rows)
     return {"gate": True, "passed": acc == 1.0, "train_acc": acc, "final_loss": float(loss.item()), "steps": steps}
 

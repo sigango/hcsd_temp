@@ -14,11 +14,10 @@ import numpy as np
 import pandas as pd
 import torch
 from omegaconf import OmegaConf
-from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 from hcsd.config import eval_variants, load_config
-from hcsd.data import EvalDataset, JpegDataset, active
+from hcsd.data import EvalDataset, JpegDataset, active, make_loader, to_device
 from hcsd.models import FrozenBackbone
 from hcsd.utils import get_device, save_json
 
@@ -33,7 +32,7 @@ def extract(model, loader, device) -> np.ndarray:
     out = []
     with torch.no_grad(), torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
         for x, _, _ in loader:
-            out.append(model(x.to(device, non_blocking=True)).float().cpu().numpy().astype(np.float16))
+            out.append(model(to_device(x, model.norm, device)).float().cpu().numpy().astype(np.float16))
     return np.concatenate(out)
 
 
@@ -71,15 +70,15 @@ def main():
                 f.unlink()
         np.save(d / "ids.npy", ids)
         if split == "train":
-            jobs = [("png", JpegDataset(df, cfg, None, model.norm))]
-            jobs += [(f"q{q}", JpegDataset(df, cfg, q, model.norm)) for q in train_qualities]
+            jobs = [("png", JpegDataset(df, cfg, None))]
+            jobs += [(f"q{q}", JpegDataset(df, cfg, q)) for q in train_qualities]
         else:
             variants = [v for v in eval_variants(cfg) if split == "test" or not v.startswith("shift")]
-            jobs = [(v, EvalDataset(df, cfg, v, model.norm)) for v in variants]
+            jobs = [(v, EvalDataset(df, cfg, v)) for v in variants]
         for variant, ds in tqdm(jobs, desc=f"{name}/{split}"):
             if (d / f"{variant}.npy").exists():
                 continue
-            loader = DataLoader(ds, batch_size=batch, num_workers=workers, pin_memory=device.type == "cuda")
+            loader = make_loader(ds, batch, workers)
             np.save(d / f"{variant}.npy", extract(model, loader, device))
     save_json({"backbone": name, "dim": model.dim, "norm": model.norm}, out / "info.json")
 

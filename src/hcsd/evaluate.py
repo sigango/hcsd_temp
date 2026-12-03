@@ -13,11 +13,10 @@ import numpy as np
 import pandas as pd
 import torch
 from omegaconf import OmegaConf
-from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 from hcsd.config import eval_variants, load_config, parse_variant
-from hcsd.data import EvalDataset, active
+from hcsd.data import EvalDataset, active, make_loader, to_device
 from hcsd.models import LinearProbe, build_classifier
 from hcsd.utils import get_device
 
@@ -40,12 +39,11 @@ def score_finetune(run: Path, run_cfg, cfg, manifest, device, variants) -> pd.Da
         for v in variants:
             if v.startswith("shift") and split != "test":
                 continue
-            loader = DataLoader(EvalDataset(df, cfg, v, run_cfg.model.norm), batch_size=256,
-                                num_workers=int(cfg.workers), pin_memory=device.type == "cuda")
+            loader = make_loader(EvalDataset(df, cfg, v), 256, int(cfg.workers))
             out = []
             with torch.no_grad(), torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
                 for x, _, _ in tqdm(loader, desc=f"{split}/{v}", leave=False):
-                    out.append(model(x.to(device, non_blocking=True)).float().reshape(-1).cpu().numpy())
+                    out.append(model(to_device(x, run_cfg.model.norm, device)).float().reshape(-1).cpu().numpy())
             frames.append(df[META].assign(split=split, variant=v, logit=np.concatenate(out)))
     return pd.concat(frames, ignore_index=True)
 

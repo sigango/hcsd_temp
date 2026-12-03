@@ -16,10 +16,9 @@ from hydra.core.hydra_config import HydraConfig
 from omegaconf import OmegaConf
 from sklearn.metrics import roc_auc_score
 from torch import nn
-from torch.utils.data import DataLoader
 
 from hcsd.config import aug_qualities
-from hcsd.data import EvalDataset, TrainDataset, active
+from hcsd.data import EvalDataset, TrainDataset, active, make_loader, to_device
 from hcsd.models import LinearProbe, build_classifier
 from hcsd.utils import get_device, run_info, save_json, set_seed
 
@@ -36,16 +35,16 @@ def log(run_dir: Path, rec: dict) -> None:
 
 
 @torch.no_grad()
-def predict(model, loader, device, limit=None) -> tuple[np.ndarray, np.ndarray]:
+def predict(model, loader, device, norm: str, limit=None) -> tuple[np.ndarray, np.ndarray]:
     model.eval()
     logits, labels = [], []
     for step, (x, y, _) in enumerate(loader):
         if limit is not None and step >= limit:
             break
         with torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
-            out = model(x.to(device, non_blocking=True))
+            out = model(to_device(x, norm, device))
         logits.append(out.float().reshape(-1).cpu().numpy())
-        labels.append(y.numpy())
+        labels.append(y)
     return np.concatenate(logits), np.concatenate(labels)
 
 
@@ -57,11 +56,9 @@ def train_finetune(cfg, run_dir: Path, device) -> None:
     if device.type == "cuda":
         model = model.to(memory_format=torch.channels_last)
     workers = int(m.loader_workers)
-    train_ds = TrainDataset(train_df, cfg, cfg.aug, m.norm, shuffle_labels=cfg.shuffle_labels)
-    loader = DataLoader(train_ds, batch_size=m.batch_size, shuffle=True, num_workers=workers, drop_last=True,
-                        pin_memory=device.type == "cuda", persistent_workers=workers > 0)
-    val_loader = DataLoader(EvalDataset(val_df, cfg, cfg.aug.select_variant, m.norm), batch_size=2 * m.batch_size,
-                            num_workers=workers, pin_memory=device.type == "cuda")
+    train_ds = TrainDataset(train_df, cfg, cfg.aug, shuffle_labels=cfg.shuffle_labels)
+    loader = make_loader(train_ds, m.batch_size, workers, shuffle=True, drop_last=True, persistent=True)
+    val_loader = make_loader(EvalDataset(val_df, cfg, cfg.aug.select_variant), 2 * m.batch_size, workers)
     opt = torch.optim.AdamW(model.parameters(), lr=m.lr, weight_decay=m.weight_decay)
     steps = m.epochs * (len(loader) if cfg.limit_batches is None else min(len(loader), cfg.limit_batches))
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(steps, 1))
@@ -73,9 +70,8 @@ def train_finetune(cfg, run_dir: Path, device) -> None:
         for step, (x, y, _) in enumerate(loader):
             if cfg.limit_batches is not None and step >= cfg.limit_batches:
                 break
-            x, y = x.to(device, non_blocking=True), y.float().to(device, non_blocking=True)
-            if device.type == "cuda":
-                x = x.to(memory_format=torch.channels_last)
+            # to_device returns channels-last memory, matching the model
+            x, y = to_device(x, m.norm, device), torch.from_numpy(y).float().to(device)
             with torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
                 loss = loss_fn(model(x).squeeze(1).float(), y)
             opt.zero_grad(set_to_none=True)
@@ -83,7 +79,7 @@ def train_finetune(cfg, run_dir: Path, device) -> None:
             opt.step()
             sched.step()
             losses.append(loss.item())
-        logits, labels = predict(model, val_loader, device, cfg.limit_batches)
+        logits, labels = predict(model, val_loader, device, m.norm, cfg.limit_batches)
         auc = roc_auc_score(labels, logits) if len(np.unique(labels)) == 2 else float("nan")
         log(run_dir, {"epoch": epoch, "loss": float(np.mean(losses)), "val_auc": auc,
                       "val_ba0": float(balanced_accuracy(labels, logits)), "select": cfg.aug.select_variant})

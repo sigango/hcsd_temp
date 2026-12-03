@@ -7,6 +7,7 @@ Creates the Python environment so that every machine produces the same JPEG byte
 - Linux with an NVIDIA GPU for generation, training, and feature extraction (DGX/H100). Analysis also runs on Colab or a laptop CPU.
 - Python 3.11 and [uv](https://docs.astral.sh/uv/) (`pip install uv` works as well).
 - About 60 GB of disk for the full run (13 GB of downloads, 10 GB of raw fakes, 2 GB of clean PNGs, 8 GB of evaluation variants, 5 GB of features, and checkpoints), plus about 10 GB for the pilot outputs.
+- No large `/dev/shm` is needed: loader workers send uint8 batches through pipes, and normalization runs on the GPU, so the 64 MB default of many containers is enough.
 - A local disk for `data/`, such as `/raid` on a DGX. The evaluation variants are about 400k small files, which is slow on a network home directory.
 
 ## Commands
