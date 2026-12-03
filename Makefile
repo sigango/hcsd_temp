@@ -4,6 +4,9 @@ ARGS ?=
 TRAIN_ARGS ?=
 SEEDS ?= 0,1,2
 PROCS ?= 4
+# rclone remote of the Google account that owns the team folder, and that folder in its Drive
+RCLONE_REMOTE ?= gdrive
+DRIVE_DIR ?= project/hcsd
 
 # Step 1 is the pilot (STAGE=pilot, the default), step 2 the full run (STAGE=full).
 # Each stage writes data/<stage>/, runs/<stage>/ and results/<stage>/; data/raw/ is shared.
@@ -22,7 +25,7 @@ SANITY_RUN := $(RUNS)/_sanity/resnet50_3ep
 
 .PHONY: setup pilot full pipeline download generate generate-ldm generate-ddpm generate-stylegan2 audit \
         clean-images manifest compress data sanity-baseline sanity features train-baseline train-all \
-        train-probes evaluate metrics stats figures analysis export
+        train-probes evaluate metrics stats figures analysis export upload-features
 
 setup:
 	uv sync
@@ -121,3 +124,12 @@ export:
 	git add exports/$(STAGE)
 	@if git diff --cached --quiet -- exports/$(STAGE); then echo "exports/$(STAGE) has not changed, nothing to push"; \
 	else git commit -m "G5 export $(STAGE) results" -- exports/$(STAGE) && git pull --rebase --autostash && git push; fi
+
+# Copies data/<stage>/features to the same path under DRIVE_DIR, where notebooks/colab_results.ipynb
+# reads it directly; rclone check then compares every file with its MD5 on Drive.
+upload-features:
+	@command -v rclone > /dev/null || { echo "rclone not found; see 'Feature caches on Drive' in docs/evaluation.md"; exit 1; }
+	@test -d data/$(STAGE)/features || { echo "data/$(STAGE)/features not found: run make features and make analysis first"; exit 1; }
+	rclone copy data/$(STAGE)/features $(RCLONE_REMOTE):$(DRIVE_DIR)/data/$(STAGE)/features \
+		--transfers 8 --drive-chunk-size 64M --progress
+	rclone check data/$(STAGE)/features $(RCLONE_REMOTE):$(DRIVE_DIR)/data/$(STAGE)/features --one-way

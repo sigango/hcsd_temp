@@ -2,9 +2,10 @@
 
 Exported: the manifest; scores.parquet, config.yaml, run_info.json, metrics.jsonl, and DONE of
 every finished run; and results/<stage>/ (tables, figures, and the probe and LEACE outputs).
-Not exported: images, checkpoints, and feature caches. Scoring, feature extraction, and
-hcsd.analysis.probe_leace therefore run on the GPU machine; the other steps after scoring run
-from an export (notebooks/colab_results.ipynb).
+Not exported: images, checkpoints, and feature caches (`make upload-features` copies the
+feature caches to Google Drive). Scoring and feature extraction therefore run only on the GPU
+machine; the steps after scoring run from an export (notebooks/colab_results.ipynb), and
+hcsd.analysis.probe_leace also reads the feature caches from Drive.
 
 Files keep their repository paths under exports/<stage>/; `restore=true` copies them back.
 Options: export_dir=exports, max_file_mb=50 (larger result files are skipped; GitHub rejects

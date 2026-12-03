@@ -53,7 +53,7 @@ ResNet-50 scoring takes 1.5 to 2 minutes per run for the pilot and 3 to 5 minute
 
 ## Results on Colab
 
-`notebooks/colab_results.ipynb` reruns the analysis after scoring on a Colab CPU and explains every table and figure, with the numbers of the selected stage filled into the text. It reads an export that the GPU machine pushes to git.
+`notebooks/colab_results.ipynb` reruns the analysis after scoring on a Colab CPU and explains every table and figure, with the numbers of the selected stage filled into the text. It reads an export that the GPU machine pushes to git and, for its last section, the feature caches that the GPU machine copies to the team folder `project/hcsd` in Google Drive.
 
 On the GPU machine, after `make analysis`:
 
@@ -62,12 +62,43 @@ make export                  # pilot
 make export STAGE=full       # full run
 ```
 
-`make export` copies the manifest, the `scores.parquet`, `config.yaml`, `run_info.json`, `metrics.jsonl`, and `DONE` of every finished run, and `results/<stage>/` into `exports/<stage>/`, then commits them as `G5 export <stage> results` and pushes. The export is about 40 MB for the pilot and 170 MB for the full run. Images, checkpoints, and feature caches are not exported, so scoring, feature extraction, and `hcsd.analysis.probe_leace` stay on the GPU machine; the notebook reads their outputs from `results/<stage>/`.
+`make export` copies the manifest, the `scores.parquet`, `config.yaml`, `run_info.json`, `metrics.jsonl`, and `DONE` of every finished run, and `results/<stage>/` into `exports/<stage>/`, then commits them as `G5 export <stage> results` and pushes. The export is about 40 MB for the pilot and 170 MB for the full run. Images and checkpoints are not exported, so scoring and feature extraction stay on the GPU machine. The feature caches are too large for git and go to Drive instead (see below).
 
 On Colab:
 
-1. Open the notebook from Google Drive, or with File > Open notebook > GitHub.
+1. Open the notebook from the Drive folder `project/hcsd`, or with File > Open notebook > GitHub.
 2. Set `STAGE` in the first code cell. For a private repository, add a GitHub token with read access as a Colab secret named `GITHUB_TOKEN`.
-3. Run all cells. The notebook mounts Drive, clones the repository into `MyDrive/hcsd/hcsd_temp` (or pulls it on later runs), restores the export with `python -m hcsd.export restore=true`, and reruns `hcsd.metrics`, `hcsd.stats`, `hcsd.plots`, `hcsd.analysis.grid`, and `hcsd.analysis.decomposition`.
+3. Run all cells. The notebook mounts Drive, clones the repository into `WORK_DIR` (by default `MyDrive/project/hcsd/hcsd_temp`) or pulls it on later runs, restores the export with `python -m hcsd.export restore=true`, and reruns `hcsd.metrics`, `hcsd.stats`, `hcsd.plots`, `hcsd.analysis.grid`, and `hcsd.analysis.decomposition`. Its last section reads the feature caches from `SHARED_DIR/data/<stage>/features/` when they are there.
 
-Outputs are written to `results/<stage>/` in that Drive folder. `RECOMPUTE = False` only reads the exported tables, and `N_BOOT = 2000` gives a quicker pass through the paired tests, which take most of the runtime (estimated 10 to 20 minutes for the pilot and up to an hour for the full run on a standard Colab CPU).
+Outputs are written to `results/<stage>/` in the clone in `WORK_DIR`. `RECOMPUTE = False` only reads the exported tables, and `N_BOOT = 2000` gives a quicker pass through the paired tests, which take most of the runtime (estimated 10 to 20 minutes for the pilot and up to an hour for the full run on a standard Colab CPU).
+
+### Feature caches on Drive
+
+Once training and feature extraction are finished, the feature caches (the clean ResNet-50, CLIP ViT-L/14, and DINOv2 ViT-L/14, every split and variant) are copied once to the team folder, in the same layout as in the repository. The notebook reads them there directly, which lets team members train new probes, test other subsets or variants, and rerun `hcsd.analysis.probe_leace` without the GPU machine.
+
+On the GPU machine, after `make analysis`:
+
+```bash
+make upload-features                 # pilot
+make upload-features STAGE=full      # full run
+```
+
+The target runs `rclone copy data/<stage>/features gdrive:project/hcsd/data/<stage>/features`, then `rclone check`, which compares every file with its MD5 on Drive. A second call copies only files that changed. `du -sh data/<stage>/features` gives the size to upload, which must fit in the Drive quota of the folder owner. `RCLONE_REMOTE` and `DRIVE_DIR` change the remote and the folder.
+
+rclone needs no root access. In the container, keep the binary and its config on persistent storage:
+
+```bash
+curl -LO https://downloads.rclone.org/rclone-current-linux-amd64.zip
+unzip rclone-current-linux-amd64.zip
+mkdir -p ~/.local/bin && cp rclone-*-linux-amd64/rclone ~/.local/bin/ && export PATH=$HOME/.local/bin:$PATH
+export RCLONE_CONFIG=<persistent folder>/rclone.conf   # survives container restarts
+rclone config
+```
+
+In `rclone config`, create a new remote named `gdrive` of type `drive`, leave the client id and secret empty, and choose the full `drive` scope; the narrower `drive.file` scope only sees files that rclone created and would not find the existing `project/hcsd` folder. The GPU machine has no browser, so answer `n` to automatic authentication: rclone prints an `rclone authorize "drive" ...` command to run on a laptop with rclone installed, signed in to the Google account that owns `project/hcsd`, and the token it prints goes back into the prompt. `rclone lsd gdrive:project/hcsd` should then list the folder.
+
+### Team members
+
+The owner shares `project/hcsd` in Drive with each team member as Viewer, by name rather than with a public link, because the features are derived from CelebA-HQ and FFHQ images, whose terms limit redistribution. If the repository is private, members also need read access on GitHub to create their own `GITHUB_TOKEN`.
+
+Each member then follows section 1 of the notebook: add a shortcut to the shared folder in My Drive, save a copy of the notebook, set `SHARED_DIR = "/content/drive/MyDrive/hcsd"` and `WORK_DIR` to a folder of their own (for example `/content/drive/MyDrive/hcsd_work`), and run all cells. Every member reads the same scores and features and writes results only to their own clone.

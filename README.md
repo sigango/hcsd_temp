@@ -24,6 +24,7 @@ make data sanity-baseline sanity STAGE=full ARGS="workers=32"    # stops if a ga
 make features train-all train-probes STAGE=full
 make evaluate metrics stats figures analysis STAGE=full ARGS="workers=32"
 make export STAGE=full       # push scores and results for notebooks/colab_results.ipynb
+make upload-features STAGE=full   # copy the feature caches to Google Drive for the same notebook
 ```
 
 ## Repository layout
