@@ -51,15 +51,23 @@ Paired statistics (`stats.parquet`): each quality against PNG within a run, each
 
 ResNet-50 scoring takes 1.5 to 2 minutes per run for the pilot and 3 to 5 minutes for the full run on an H100 (about 414k image-variant pairs), so 11 runs take 20 to 50 minutes; probe scoring takes seconds. Metrics, statistics (about 1,300 bootstrap tests of 10,000 resamples), and figures take 5 to 15 minutes on CPU.
 
-## Moving to Colab
+## Results on Colab
 
-Everything after scoring needs only these files, about 6 GB with features:
+`notebooks/colab_results.ipynb` reruns the analysis after scoring on a Colab CPU and explains every table and figure, with the numbers of the selected stage filled into the text. It reads an export that the GPU machine pushes to git.
 
+On the GPU machine, after `make analysis`:
+
+```bash
+make export                  # pilot
+make export STAGE=full       # full run
 ```
-data/<stage>/manifest.parquet
-runs/<stage>/**/scores.parquet, runs/<stage>/**/config.yaml
-data/<stage>/features/                     # for hcsd.analysis.probe_leace
-configs/
-```
 
-Copy them into a clone of the repository on Colab, install with `pip install -e .`, and run the remaining make targets with the same commands and `STAGE=`.
+`make export` copies the manifest, the `scores.parquet`, `config.yaml`, `run_info.json`, `metrics.jsonl`, and `DONE` of every finished run, and `results/<stage>/` into `exports/<stage>/`, then commits them as `G5 export <stage> results` and pushes. The export is about 40 MB for the pilot and 170 MB for the full run. Images, checkpoints, and feature caches are not exported, so scoring, feature extraction, and `hcsd.analysis.probe_leace` stay on the GPU machine; the notebook reads their outputs from `results/<stage>/`.
+
+On Colab:
+
+1. Open the notebook from Google Drive, or with File > Open notebook > GitHub.
+2. Set `STAGE` in the first code cell. For a private repository, add a GitHub token with read access as a Colab secret named `GITHUB_TOKEN`.
+3. Run all cells. The notebook mounts Drive, clones the repository into `MyDrive/hcsd/hcsd_temp` (or pulls it on later runs), restores the export with `python -m hcsd.export restore=true`, and reruns `hcsd.metrics`, `hcsd.stats`, `hcsd.plots`, `hcsd.analysis.grid`, and `hcsd.analysis.decomposition`.
+
+Outputs are written to `results/<stage>/` in that Drive folder. `RECOMPUTE = False` only reads the exported tables, and `N_BOOT = 2000` gives a quicker pass through the paired tests, which take most of the runtime (estimated 10 to 20 minutes for the pilot and up to an hour for the full run on a standard Colab CPU).

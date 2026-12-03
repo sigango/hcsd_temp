@@ -23,6 +23,7 @@ make download generate STAGE=full
 make data sanity-baseline sanity STAGE=full ARGS="workers=32"    # stops if a gate fails
 make features train-all train-probes STAGE=full
 make evaluate metrics stats figures analysis STAGE=full ARGS="workers=32"
+make export STAGE=full       # push scores and results for notebooks/colab_results.ipynb
 ```
 
 ## Repository layout
@@ -45,7 +46,10 @@ src/hcsd/           pipeline code
   stats.py          DeLong, paired bootstrap, Holm
   plots.py          evaluation figures
   analysis/         threshold/ranking decomposition, real x fake quality grid, probes and LEACE
+  export.py         export of scores and results for the Colab notebook
 scripts/            StyleGAN2 generation in its own environment
+notebooks/          Colab notebook that reruns the analysis after scoring and explains the results
+exports/<stage>/    scores, run configs, and results pushed by `make export`
 docs/               plan and step-by-step guides
 ```
 

@@ -22,7 +22,7 @@ SANITY_RUN := $(RUNS)/_sanity/resnet50_3ep
 
 .PHONY: setup pilot full pipeline download generate generate-ldm generate-ddpm generate-stylegan2 audit \
         clean-images manifest compress data sanity-baseline sanity features train-baseline train-all \
-        train-probes evaluate metrics stats figures analysis
+        train-probes evaluate metrics stats figures analysis export
 
 setup:
 	uv sync
@@ -113,3 +113,11 @@ analysis:
 	$(PY) -m hcsd.analysis.grid $(S) run=$(RUNS)/resnet50/none/seed0
 	$(PY) -m hcsd.analysis.grid $(S) run=$(RUNS)/clip_probe/none/seed0
 	$(PY) -m hcsd.analysis.decomposition $(S)
+
+# Copies the manifest, scores, run configs, and results/<stage>/ into exports/<stage>/ and pushes
+# them, so notebooks/colab_results.ipynb can rerun the analysis after scoring on Colab.
+export:
+	$(PY) -m hcsd.export $(S) $(ARGS)
+	git add exports/$(STAGE)
+	@if git diff --cached --quiet -- exports/$(STAGE); then echo "exports/$(STAGE) has not changed, nothing to push"; \
+	else git commit -m "G5 export $(STAGE) results" -- exports/$(STAGE) && git pull --rebase --autostash && git push; fi
