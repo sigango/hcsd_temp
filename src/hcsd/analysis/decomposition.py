@@ -6,6 +6,12 @@ For a model trained without augmentation, with base threshold b chosen on val PN
                        + [BA_png(lab) - BA_q(lab)]      ranking loss: the classes overlap more at Q
                        + [BA_q(lab) - BA_q(b)]          threshold shift: recoverable by moving t alone
 
+The operating point does not depend on Q, and the threshold shift still contains the gap to
+lab that b already had at PNG. Their sum, the net threshold shift
+[BA_q(lab) - BA_q(b)] - [BA_png(lab) - BA_png(b)], is the part of the gap that compression
+added, so the drop is exactly ranking loss + net threshold shift, and the threshold share is
+net threshold shift / drop. With b = youden on the within set, b = lab at PNG and both forms agree.
+
 lab = BA-optimal threshold on val at the same Q (`lab_q`) for the within set. The cross
 generator has no val images, so a val threshold mixes the transfer error into the ranking loss;
 there lab is the BA-optimal threshold on the test images themselves (`oracle`). The cross ranking
@@ -101,11 +107,13 @@ def main():
                         "operating_point": ba_png_b - ba_png_lab,
                         "ranking_loss": ba_png_lab - ba_q_lab,
                         "threshold_shift": ba_q_lab - ba_q_b,
+                        "net_threshold_shift": (ba_q_lab - ba_q_b) - (ba_png_lab - ba_png_b),
                         "pixel_loss": ba_png_lab - ceil,
                         "representation_loss": ceil - prb,
                         "head_misalignment": prb - ba_q_lab,
                         "real_only_gain": ba_q_real - ba_q_b,
-                        "share_threshold": (ba_q_lab - ba_q_b) / total if total >= MIN_DROP else np.nan,
+                        "share_threshold": ((ba_q_lab - ba_q_b) - (ba_png_lab - ba_png_b)) / total
+                        if total >= MIN_DROP else np.nan,
                         "share_real_only": (ba_q_real - ba_q_b) / total if total >= MIN_DROP else np.nan,
                         "shift_real_sd": (c["mu_real"] - png["mu_real"].iat[0]) / sd0,
                         "shift_fake_sd": (c["mu_fake"] - png["mu_fake"].iat[0]) / sd0,
@@ -117,11 +125,11 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     df.to_parquet(out / "decomposition.parquet", index=False)
     keys = ["model", "eval_set", "base", "q"]
-    cols = ["total_drop", "operating_point", "ranking_loss", "threshold_shift", "real_only_gain",
-            "shift_real_sd", "shift_fake_sd", "dprime_q"]
+    cols = ["total_drop", "operating_point", "ranking_loss", "threshold_shift", "net_threshold_shift",
+            "real_only_gain", "shift_real_sd", "shift_fake_sd", "dprime_q"]
     summary = df.groupby(keys)[cols].mean().sort_index(level=3, ascending=False)
     # share of the mean terms over seeds, not the mean of per-seed ratios
-    share = (summary["threshold_shift"] / summary["total_drop"]).where(summary["total_drop"] >= MIN_DROP)
+    share = (summary["net_threshold_shift"] / summary["total_drop"]).where(summary["total_drop"] >= MIN_DROP)
     summary.insert(cols.index("real_only_gain") + 1, "share_threshold", share)
     summary.to_csv(out / "summary.csv")
     print(summary.round(3).to_string())
@@ -129,7 +137,7 @@ def main():
 
 
 def plot(df: pd.DataFrame, out: Path) -> None:
-    terms = ["threshold_shift", "head_misalignment", "representation_loss", "pixel_loss"]
+    terms = ["net_threshold_shift", "head_misalignment", "representation_loss", "pixel_loss"]
     sub = df[(df["eval_set"] == "within") & (df["base"] == "youden")]
     for model, part in sub.groupby("model"):
         g = part.groupby("q")[terms + ["ranking_loss", "total_drop"]].mean().sort_index(ascending=False)

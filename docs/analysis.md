@@ -39,7 +39,7 @@ python -m hcsd.analysis.decomposition
 - **How to read it.** Look at the mean logit of real images across the real-quality axis: it moves only if the model treats compression itself as a sign of a real image.
 
 **Decomposition (`decomposition`).**
-- **Split of the drop.** For each model trained without augmentation, the drop in balanced accuracy at each Q is split into operating point, ranking loss, and threshold shift. The reference threshold is `lab_q` (val at Q) for the within set and `oracle` (the test images themselves) for the cross set, whose generator has no val images.
+- **Split of the drop.** For each model trained without augmentation, the drop in balanced accuracy at each Q is split into operating point, ranking loss, and threshold shift. The operating point plus the threshold shift gives the net threshold shift, the part of the threshold gap added by compression; the drop equals ranking loss plus net threshold shift, and the threshold share is computed from the net term. The reference threshold is `lab_q` (val at Q) for the within set and `oracle` (the test images themselves) for the cross set, whose generator has no val images.
 - **Ranking loss for ResNet-50.** The ranking loss is split further with the `jpeg_fixed` ceiling and the per-Q probe on its own features.
 - **Real-only correction.** The share recovered by the real-only threshold correction is reported next to the threshold share. Both shares are left empty when the total drop is under 0.02 BA.
 - **Score shifts.** The output adds per-class score shifts in PNG standard deviations and d' at each Q.

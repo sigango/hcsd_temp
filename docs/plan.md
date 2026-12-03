@@ -27,11 +27,13 @@ BA_png(t) - BA_q(t) = [BA_png(t) - BA_png(lab)]        operating point (small)
                     + [BA_q(lab) - BA_q(t)]            threshold shift: recoverable by moving t alone
 ```
 
+The operating point does not depend on Q, and the threshold shift still contains the gap between t and the best threshold that existed at PNG. Their sum, the net threshold shift `[BA_q(lab) - BA_q(t)] - [BA_png(lab) - BA_png(t)]`, is the part of that gap added by compression, so the drop is exactly ranking loss plus net threshold shift. With the Youden base on the within set, t equals lab at PNG and the two forms agree.
+
 For the within set, `lab` is `lab_q`. The cross generator has no val images, so a val threshold would mix the transfer error into the ranking loss; for the cross set, `lab` is the `oracle` threshold, and the ranking loss depends only on the ROC curves.
 
 The ranking loss is split further for ResNet-50 with two ceilings: a model trained only at Q (`aug=jpeg_fixed`) gives what survives in the pixels, and a linear probe trained at Q on the frozen features of the clean model gives what survives in its representation. The differences are pixel loss, representation loss, and head misalignment. For the CLIP and DINOv2 probes the backbone is frozen, so pixel and representation loss stay merged.
 
-The headline number is the threshold share, `[BA_q(lab) - BA_q(t)] / [BA_png(t) - BA_q(t)]`, per Q and model, with the share recovered by the real-only correction next to it. The share is computed from the terms averaged over seeds and is left empty when the total drop is under 0.02 BA, where the ratio is unstable.
+The headline number is the threshold share, the net threshold shift divided by `BA_png(t) - BA_q(t)`, per Q and model, with the share recovered by the real-only correction next to it. The share is computed from the terms averaged over seeds and is left empty when the total drop is under 0.02 BA, where the ratio is unstable.
 
 Readouts that separate the two explanations:
 
