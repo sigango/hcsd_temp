@@ -1,0 +1,8 @@
+name: dinov2_probe
+kind: probe
+backbone: dinov2_vitl14
+epochs: 100
+batch_size: 1024
+lr: 1.0e-3
+weight_decay: 1.0e-4
+patience: 10

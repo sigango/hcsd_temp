@@ -1,0 +1,5 @@
+# Q40 is never seen in training; testing at Q40 shows whether augmentation interpolates.
+name: jpeg_noq40
+p: 0.5
+qualities: [100, 95, 90, 80, 70, 60, 50, 30]
+select_variant: png

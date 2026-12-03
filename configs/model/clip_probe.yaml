@@ -1,0 +1,8 @@
+name: clip_probe
+kind: probe
+backbone: clip_vitl14     # UnivFD-style linear probe on frozen CLIP ViT-L/14 features
+epochs: 100
+batch_size: 1024
+lr: 1.0e-3
+weight_decay: 1.0e-4
+patience: 10

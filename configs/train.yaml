@@ -1,0 +1,19 @@
+defaults:
+  - project
+  - model: resnet50
+  - aug: none
+  - _self_
+
+seed: 0
+shuffle_labels: false
+limit_batches: null       # smoke tests only
+run_dir: ${paths.runs}/${model.name}/${aug.name}/seed${seed}
+
+hydra:
+  run:
+    dir: ${run_dir}
+  sweep:
+    dir: ${paths.runs}
+    subdir: ${model.name}/${aug.name}/seed${seed}
+  job:
+    chdir: false

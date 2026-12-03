@@ -1,0 +1,11 @@
+name: resnet50
+kind: finetune
+arch: resnet50
+pretrained: true          # timm ImageNet weights, full fine-tuning
+norm: imagenet
+epochs: 10
+batch_size: 64
+lr: 1.0e-4
+weight_decay: 1.0e-4
+patience: 3
+loader_workers: 8

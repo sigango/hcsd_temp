@@ -1,0 +1,4 @@
+name: jpeg_random
+p: 0.5
+qualities: [100, 95, 90, 80, 70, 60, 50, 40, 30]
+select_variant: png

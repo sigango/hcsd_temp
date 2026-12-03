@@ -1,0 +1,7 @@
+# Every training image at one quality: the ceiling for what survives in the pixels at that Q.
+# q must be one of jpeg.eval_qualities so that model selection can use the stored val variant.
+q: 30
+name: jpeg_fixed_q${.q}
+p: 1.0
+qualities: null
+select_variant: q${.q}
