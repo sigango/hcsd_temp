@@ -1,0 +1,56 @@
+paths:
+  raw: data/raw
+  clean: data/clean
+  compressed: data/compressed
+  manifest: data/manifest.parquet
+  features: data/features
+  runs: runs
+  results: results
+
+# label 0 = real, 1 = fake. Domains pair each real source with the fakes
+# generated from the same training distribution.
+sources:
+  celebahq: {label: 0, family: real, domain: celebahq}
+  ffhq: {label: 0, family: real, domain: ffhq}
+  stylegan2: {label: 1, family: gan, domain: ffhq}
+  ddpm: {label: 1, family: diffusion, domain: celebahq}
+  ldm: {label: 1, family: diffusion, domain: celebahq}
+
+n_per_source: 2000          # pilot; use 10000 for the full run
+holdout_sources: [ldm]      # never used for training or threshold selection
+seed: 0
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+image:
+  clean_size: 256
+  crop: 224
+  # 16 is a multiple of 8, so the 224 crop keeps the JPEG block grid aligned.
+  crop_offset: 16
+
+jpeg:
+  subsampling: "4:2:0"
+  optimize: false
+  eval_qualities: [100, 95, 90, 70, 50, 40, 30]
+  # history given to every image before the quality ladder (double JPEG)
+  precompress_quality: 95
+  # grid shifts are only written for these qualities to bound disk usage
+  shift_qualities: [90, 70, 30]
+  shifts: [1, 2, 3, 4, 5, 6, 7]
+
+dedupe:
+  phash_max_hamming: 6
+  clip: false               # enable on the GPU machine for the full run
+  clip_model: ViT-B-32
+  clip_pretrained: openai
+  clip_max_cosine: 0.95
+
+workers: 8
+
+sanity:
+  overfit_arch: resnet18
+  overfit_pretrained: true
+  overfit_steps: 200

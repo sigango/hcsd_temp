@@ -1,0 +1,35 @@
+[project]
+name = "hcsd"
+version = "0.1.0"
+description = "Robustness of face deepfake detectors to JPEG compression"
+requires-python = ">=3.11,<3.12"
+# torch and Pillow are pinned exactly: a different libjpeg build changes JPEG bytes.
+dependencies = [
+    "torch==2.5.1",
+    "torchvision==0.20.1",
+    "pillow==11.0.0",
+    "numpy==1.26.4",
+    "pandas==2.2.3",
+    "pyarrow==18.1.0",
+    "scipy==1.14.1",
+    "scikit-learn==1.5.2",
+    "statsmodels==0.14.4",
+    "timm==1.0.12",
+    "open_clip_torch==2.29.0",
+    "diffusers==0.31.0",
+    "accelerate==1.1.1",
+    "huggingface_hub==0.26.5",
+    "gdown==5.2.0",
+    "imagehash==4.3.1",
+    "hydra-core==1.3.2",
+    "omegaconf==2.3.0",
+    "matplotlib==3.9.3",
+    "tqdm==4.67.1",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
