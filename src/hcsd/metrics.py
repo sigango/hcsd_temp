@@ -28,8 +28,13 @@ def fpr_threshold(real_scores: np.ndarray, fpr: float) -> float:
 def youden_threshold(y: np.ndarray, s: np.ndarray) -> float:
     fpr, tpr, thr = roc_curve(y, s)
     k = int(np.argmax(tpr - fpr))
-    # roc_curve predicts positive for s >= thr; step just below so that s > t is the same rule
-    return float(np.nextafter(thr[k], -np.inf)) if np.isfinite(thr[k]) else float(s.max())
+    if not np.isfinite(thr[k]):
+        return float(np.max(s))
+    # roc_curve predicts positive for s >= thr; step just below so that s > t is the same rule.
+    # The step is taken in the scores' precision: NumPy casts t to float32 when it compares it
+    # with float32 scores, which would undo a float64 step.
+    dtype = np.asarray(s).dtype if np.issubdtype(np.asarray(s).dtype, np.floating) else np.dtype(np.float64)
+    return float(np.nextafter(dtype.type(thr[k]), dtype.type(-np.inf)))
 
 
 def rates(y: np.ndarray, s: np.ndarray, t: float) -> dict:

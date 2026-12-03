@@ -143,7 +143,16 @@ def main():
     path = Path(cfg.paths.results) / "stats.parquet"
     path.parent.mkdir(parents=True, exist_ok=True)
     out.to_parquet(path, index=False)
-    print(out.groupby(["family", "model", "aug"])[["ba_diff", "p_ba_holm"]].mean().round(4).to_string())
+    # count significant tests per group; a mean of p-values over Q, sets, and seeds means nothing
+    sig = out.assign(sig_ba=out["p_ba_holm"] < 0.05, sig_auc=out["p_auc_holm"] < 0.05)
+    view = sig.groupby(["family", "model", "aug", "eval_set"]).agg(
+        tests=("ba_diff", "size"), mean_ba_diff=("ba_diff", "mean"), sig_ba=("sig_ba", "sum"),
+        sig_auc=("sig_auc", "sum"))
+    # real_q_vs_fixed compares thresholds on the same scores, so it has no AUC test
+    view["sig_auc"] = view["sig_auc"].astype("Int64").where(
+        view.index.get_level_values("family") != "real_q_vs_fixed")
+    print("number of tests with Holm-corrected p < 0.05")
+    print(view.round(4).to_string())
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ Finished runs ([training](training.md)) and the evaluation variants in `data/<st
 ```bash
 make evaluate        # runs/<stage>/*/scores.parquet for every run with a DONE marker; a run is rescored when its checkpoint or the manifest is newer than its scores
 make metrics         # results/<stage>/metrics.parquet and metrics_summary.csv
-make stats           # results/<stage>/stats.parquet
+make stats           # results/<stage>/stats.parquet; prints how many tests per group have Holm-corrected p < 0.05
 make figures         # results/<stage>/figures/
 ```
 
