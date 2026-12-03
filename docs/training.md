@@ -20,12 +20,12 @@ Augmentation is applied to both classes with the same probability. The only othe
 
 ## Commands
 
-Baseline first, check its `metrics.jsonl`, then the full matrix.
+Features first (the probes read them), then the baseline; check its `metrics.jsonl` before the full matrix.
 
 ```bash
-make train-baseline              # resnet50 + clip_probe, aug=none, seed 0 (clip_probe needs the CLIP features below)
-
 make features                    # CLIP and DINOv2 features for train/val/test, every variant
+make train-baseline              # resnet50 + clip_probe, aug=none, seed 0
+
 make train-all SEEDS=0,1,2       # resnet50 x {none, jpeg_random, jpeg_noq40} x 3 seeds, plus jpeg_fixed at Q70 and Q30
 make train-probes SEEDS=0,1,2    # clip_probe and dinov2_probe, same settings
 ```
