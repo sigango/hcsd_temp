@@ -1,0 +1,108 @@
+stage: full
+stages:
+  pilot:
+    n_per_source: 2000
+  full:
+    n_per_source: 10000
+paths:
+  raw: data/raw
+  clean: data/full/clean
+  compressed: data/full/compressed
+  manifest: data/full/manifest.parquet
+  features: data/full/features
+  runs: runs/full
+  results: results/full
+sources:
+  celebahq:
+    label: 0
+    family: real
+    domain: celebahq
+  ffhq:
+    label: 0
+    family: real
+    domain: ffhq
+  stylegan2:
+    label: 1
+    family: gan
+    domain: ffhq
+  ddpm:
+    label: 1
+    family: diffusion
+    domain: celebahq
+  ldm:
+    label: 1
+    family: diffusion
+    domain: celebahq
+n_per_source: 10000
+holdout_sources:
+- ldm
+seed: 2
+split:
+  train: 0.7
+  val: 0.15
+  test: 0.15
+image:
+  clean_size: 256
+  crop: 224
+  crop_offset: 16
+jpeg:
+  subsampling: '4:2:0'
+  optimize: false
+  eval_qualities:
+  - 100
+  - 95
+  - 90
+  - 70
+  - 50
+  - 40
+  - 30
+  precompress_quality: 95
+  shift_qualities:
+  - 90
+  - 70
+  - 30
+  shifts:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+dedupe:
+  phash_max_hamming: 6
+  clip: false
+  clip_model: ViT-B-32
+  clip_pretrained: openai
+  clip_max_cosine: 0.95
+workers: 8
+sanity:
+  overfit_arch: resnet18
+  overfit_pretrained: true
+  overfit_steps: 200
+model:
+  name: clip_probe
+  kind: probe
+  backbone: clip_vitl14
+  epochs: 100
+  batch_size: 1024
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 10
+aug:
+  name: jpeg_random
+  p: 0.5
+  qualities:
+  - 100
+  - 95
+  - 90
+  - 80
+  - 70
+  - 60
+  - 50
+  - 40
+  - 30
+  select_variant: png
+shuffle_labels: false
+limit_batches: null
+run_dir: runs/full/clip_probe/jpeg_random/seed2

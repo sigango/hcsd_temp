@@ -1,0 +1,7 @@
+{
+  "gate": true,
+  "passed": true,
+  "same_bytes_twice": true,
+  "stored_match_recomputed": true,
+  "files_checked": 20
+}

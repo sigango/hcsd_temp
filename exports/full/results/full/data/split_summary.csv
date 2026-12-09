@@ -1,0 +1,6 @@
+source,test,train,unused,val
+celebahq,1459,6810,271,1460
+ddpm,1459,6810,271,1460
+ffhq,1463,6826,248,1463
+ldm,2889,0,111,0
+stylegan2,1463,6826,248,1463

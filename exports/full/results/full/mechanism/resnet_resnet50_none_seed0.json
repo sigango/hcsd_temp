@@ -1,0 +1,63 @@
+{
+  "features": "resnet_resnet50_none_seed0",
+  "dim": 2048,
+  "random_cos_sd": 0.022097086912079608,
+  "per_q": {
+    "q100": {
+      "cos_real_shift_w": -0.27424818334401246,
+      "cos_fake_shift_w": -0.663592681853841,
+      "z_real_vs_random": -12.41105601092114,
+      "logit_shift_real": -0.9554591922876777,
+      "logit_shift_fake": -7.256061742398565,
+      "cos_w_png_w_q": 0.21459112454235985
+    },
+    "q95": {
+      "cos_real_shift_w": 0.37764227912910936,
+      "cos_fake_shift_w": -0.6125007683927206,
+      "z_real_vs_random": 17.09013865183592,
+      "logit_shift_real": 4.1437304793174325,
+      "logit_shift_fake": -7.081326595019149,
+      "cos_w_png_w_q": 0.11079700403625503
+    },
+    "q90": {
+      "cos_real_shift_w": 0.5140075551774654,
+      "cos_fake_shift_w": -0.46287705160001225,
+      "z_real_vs_random": 23.26132658221468,
+      "logit_shift_real": 11.004039925134936,
+      "logit_shift_fake": -5.1466437841396315,
+      "cos_w_png_w_q": 0.07559753362026855
+    },
+    "q70": {
+      "cos_real_shift_w": 0.6016157545101395,
+      "cos_fake_shift_w": -0.23251589313702958,
+      "z_real_vs_random": 27.22602109969798,
+      "logit_shift_real": 23.747294458890252,
+      "logit_shift_fake": -3.3857708976100414,
+      "cos_w_png_w_q": 0.0752032534246006
+    },
+    "q50": {
+      "cos_real_shift_w": 0.599433701342843,
+      "cos_fake_shift_w": -0.23494000886340513,
+      "z_real_vs_random": 27.127272645841664,
+      "logit_shift_real": 24.88688521826483,
+      "logit_shift_fake": -3.749661714410908,
+      "cos_w_png_w_q": 0.06224716589622946
+    },
+    "q40": {
+      "cos_real_shift_w": 0.595087289027534,
+      "cos_fake_shift_w": -0.2798507732204537,
+      "z_real_vs_random": 26.930576478034453,
+      "logit_shift_real": 24.661304681731043,
+      "logit_shift_fake": -4.558466466174133,
+      "cos_w_png_w_q": 0.046104928010709784
+    },
+    "q30": {
+      "cos_real_shift_w": 0.5854527573263149,
+      "cos_fake_shift_w": -0.34692554346386684,
+      "z_real_vs_random": 26.494567345267164,
+      "logit_shift_real": 23.789867279553516,
+      "logit_shift_fake": -5.8234819469379255,
+      "cos_w_png_w_q": 0.02473383582347096
+    }
+  }
+}
