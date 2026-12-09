@@ -5,11 +5,11 @@ __pycache__/
 envs/
 third_party/
 
-data/
-runs/
-results/
-outputs/
-multirun/
+/data/
+/runs/
+/results/
+/outputs/
+/multirun/
 *.pt
 *.ckpt
-logs/
+/logs/
