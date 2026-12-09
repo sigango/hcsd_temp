@@ -1,0 +1,8 @@
+{
+  "gate": true,
+  "passed": true,
+  "clean_png_identical": true,
+  "quant_tables_identical_per_variant": true,
+  "jpeg_files_checked": 200,
+  "png_bytes_auc_reference": 0.4870309414088215
+}

@@ -1,0 +1,6 @@
+{
+  "gate": false,
+  "auc_real_vs_fake": 0.8781423611111111,
+  "auc_real_vs_fake_q90": 0.8186979166666666,
+  "auc_real_vs_fake_q50": 0.7794618055555556
+}

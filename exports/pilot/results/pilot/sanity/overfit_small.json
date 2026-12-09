@@ -1,0 +1,7 @@
+{
+  "gate": true,
+  "passed": true,
+  "train_acc": 1.0,
+  "final_loss": 0.0008110401686280966,
+  "steps": 200
+}

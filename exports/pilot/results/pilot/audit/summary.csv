@@ -1,0 +1,6 @@
+source,n,formats,size,est_q_median,est_q_min,non_ijg_tables,subsampling,webp_lossless,kb_median
+celebahq,200,JPEG,1024,75.0,75.0,0,4:2:0,,89.5
+ddpm,200,PNG,256,,,0,,,89.5
+ffhq,200,WEBP,1024,,,0,,True,943.1
+ldm,200,PNG,256,,,0,,,111.8
+stylegan2,200,PNG,1024,,,0,,,1323.1

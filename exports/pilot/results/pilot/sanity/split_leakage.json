@@ -1,0 +1,13 @@
+{
+  "gate": true,
+  "passed": true,
+  "id_shared_across_splits": 0,
+  "sha256_shared_across_splits": 0,
+  "group_shared_across_splits": 0,
+  "identity_shared_across_splits": 0,
+  "holdout_in_train_or_val": 0,
+  "identity_source": [
+    "celeba",
+    "none"
+  ]
+}

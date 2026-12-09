@@ -1,7 +1,7 @@
 {
   "stage": "pilot",
-  "commit": "888184a49dc09575e274b1f556c05031da1a5ab0fe00d53ff6863930790e5efc",
-  "created": "2026-12-09T09:42:59+00:00",
+  "commit": "42580a193b5b149084814c56db4402d0cef287554fced9ea8c5e633fa6ae216a",
+  "created": "2026-12-09T09:46:07+00:00",
   "runs": [
     "runs/pilot/clip_probe/jpeg_fixed_q30/seed0",
     "runs/pilot/clip_probe/jpeg_fixed_q70/seed0",
