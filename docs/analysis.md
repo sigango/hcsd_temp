@@ -4,7 +4,7 @@ Answers the project question from the stored scores and features: how much of th
 
 ## Requirements
 
-`results/<stage>/metrics.parquet` ([evaluation](evaluation.md)) and the feature caches in `data/<stage>/features/`. CPU is enough; the ResNet-50 feature extraction in the first command needs a GPU.
+`results/<stage>/metrics.parquet` ([evaluation](evaluation.md)) and the feature caches in `data/<stage>/features/`. CPU is enough; the ResNet-50 feature extraction in the first command needs a GPU. `generators` needs only the runs' `scores.parquet` and the manifest.
 
 ## Commands
 
@@ -23,6 +23,7 @@ python -m hcsd.analysis.probe_leace features=dinov2_vitl14
 python -m hcsd.analysis.grid run=runs/pilot/resnet50/none/seed0
 python -m hcsd.analysis.grid run=runs/pilot/clip_probe/none/seed0
 python -m hcsd.analysis.decomposition
+python -m hcsd.analysis.generators
 ```
 
 ## What each step answers
@@ -44,6 +45,10 @@ python -m hcsd.analysis.decomposition
 - **Real-only correction.** The share recovered by the real-only threshold correction is reported next to the threshold share. Both shares are left empty when the total drop is under 0.02 BA.
 - **Score shifts.** The output adds per-class score shifts in PNG standard deviations and d' at each Q.
 
+**Per generator (`generators`).**
+- **Pairing.** The within set pools StyleGAN2 (FFHQ domain) and DDPM (CelebA-HQ domain). Each fake source is scored against the real test images of its own domain: StyleGAN2 against FFHQ, DDPM and LDM against CelebA-HQ. The thresholds are the same validation thresholds as in `hcsd.metrics`.
+- **What it shows.** AUC and fake accuracy per generator show whose evidence compression removes first. Real accuracy per real source compares FFHQ, stored losslessly, with CelebA-HQ, which was already JPEG, and so shows whether a prior compression history changes how real images respond.
+
 ## Main options
 
 `probe_leace`: `features=<name under data/<stage>/features>`, `random_controls=3`, `leace_max_rows=60000`. `grid`: `run=<run dir>`, `threshold=fpr1|youden`. `decomposition` uses every `aug=none` run in `metrics.parquet`.
@@ -57,7 +62,8 @@ python -m hcsd.analysis.decomposition
 | `results/<stage>/leace/<features>.parquet` | PNG probe after LEACE, random, or no erasure, per Q and threshold |
 | `results/<stage>/grid/<model>_<aug>_<seed>/` | `grid_ba.csv`, `grid_auc.csv`, heatmaps, `cells.csv` (history and shift rows), `anova.csv` |
 | `results/<stage>/decomposition/decomposition.parquet`, `summary.csv`, `decomposition_<model>.png` | all terms per run, set, base threshold, and Q; stacked-bar figure |
+| `results/<stage>/generators/generators.parquet`, `summary.csv`, `auc_fake_acc_vs_q_<model>.png` | the metrics of `hcsd.metrics` per run, generator (`eval_set`), variant, and threshold; AUC and fake accuracy against quality per generator |
 
 ## Runtime
 
-`probe_leace` takes 5 to 15 minutes per feature set on a CPU (2048-d ResNet features are the slowest), `grid` under a minute, and `decomposition` seconds.
+`probe_leace` takes 5 to 15 minutes per feature set on a CPU (2048-d ResNet features are the slowest), `grid` under a minute, `generators` under a minute, and `decomposition` seconds.

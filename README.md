@@ -46,7 +46,8 @@ src/hcsd/           pipeline code
   metrics.py        thresholds and metrics per quality level
   stats.py          DeLong, paired bootstrap, Holm
   plots.py          evaluation figures
-  analysis/         threshold/ranking decomposition, real x fake quality grid, probes and LEACE
+  analysis/         threshold/ranking decomposition, real x fake quality grid, probes and LEACE,
+                    metrics per generator
   export.py         export of scores and results for the Colab notebook
 scripts/            StyleGAN2 generation in its own environment
 notebooks/          Colab notebook that reruns the analysis after scoring and explains the results

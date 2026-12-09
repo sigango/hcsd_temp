@@ -116,6 +116,7 @@ analysis:
 	$(PY) -m hcsd.analysis.grid $(S) run=$(RUNS)/resnet50/none/seed0
 	$(PY) -m hcsd.analysis.grid $(S) run=$(RUNS)/clip_probe/none/seed0
 	$(PY) -m hcsd.analysis.decomposition $(S)
+	$(PY) -m hcsd.analysis.generators $(S)
 
 # Copies the manifest, scores, run configs, and results/<stage>/ into exports/<stage>/ and pushes
 # them, so notebooks/colab_results.ipynb can rerun the analysis after scoring on Colab.
