@@ -77,6 +77,45 @@ def train_test_heatmap(metrics, cfg, out: Path, model="resnet50") -> None:
     plt.close(fig)
 
 
+def confusion_matrices(metrics, cfg, out: Path) -> None:
+    order = q_order(cfg)
+    m = plain(metrics)
+    m = m[(m["threshold"] == "fpr1") & (m["aug"] == "none")]
+    for model, part in m.groupby("model"):
+        sets = [s for s in ("within", "cross") if s in set(part["eval_set"])]
+        fig, axes = plt.subplots(len(sets), len(order), figsize=(1.6 * len(order) + 0.8, 1.8 * len(sets) + 0.6),
+                                 squeeze=False)
+        for i, set_name in enumerate(sets):
+            counts = part[part["eval_set"] == set_name].groupby("variant")[["tn", "fp", "fn", "tp"]].mean()
+            for j, v in enumerate(order):
+                ax = axes[i, j]
+                ax.set_xticks([])
+                ax.set_yticks([])
+                if v not in counts.index:
+                    ax.axis("off")
+                    continue
+                # rows: true real, true fake; columns: predicted real, predicted fake
+                c = counts.loc[v].to_numpy().reshape(2, 2)
+                rate = c / c.sum(axis=1, keepdims=True)
+                ax.imshow(rate, vmin=0, vmax=1, cmap="Blues")
+                for (r, k), val in np.ndenumerate(rate):
+                    ax.text(k, r, f"{100 * val:.0f}%\n{c[r, k]:.0f}", ha="center", va="center", fontsize=6.5,
+                            color="w" if val > 0.6 else "k")
+                if i == 0:
+                    ax.set_title(q_label(v), fontsize=9)
+                if j == 0:
+                    ax.set_yticks([0, 1], ["real", "fake"], fontsize=7)
+                    ax.set_ylabel(f"{set_name}\ntrue class", fontsize=8)
+                if i == len(sets) - 1:
+                    ax.set_xticks([0, 1], ["real", "fake"], fontsize=7)
+                    ax.set_xlabel("predicted", fontsize=7)
+        fig.suptitle(f"{model}, no augmentation: confusion matrices at the val-PNG threshold (FPR 1%); "
+                     "share of the true class and mean count over seeds", fontsize=9)
+        fig.tight_layout()
+        fig.savefig(out / f"confusion_{model}.png", dpi=150)
+        plt.close(fig)
+
+
 def logit_histograms(cfg, out: Path, variants=("png", "q70", "q30")) -> None:
     for run in finished_runs(Path(cfg.paths.runs)):
         path = run / "scores.parquet"
@@ -108,6 +147,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     auc_ba_vs_q(metrics, cfg, out)
     train_test_heatmap(metrics, cfg, out)
+    confusion_matrices(metrics, cfg, out)
     logit_histograms(cfg, out)
     print(f"figures in {out}")
 
